@@ -18,7 +18,7 @@ the same document with no shared code.
 
 ## Building and testing
 
-Toolchain, as in the rest of the fleet: AGP 9.4.1, Kotlin 2.4.21, KSP 2.3.11, Gradle 9.8.1,
+Toolchain, as in the rest of the fleet: AGP 9.5.1, Kotlin 2.4.21, KSP 2.3.13, Gradle 9.9.0,
 Compose BOM 2026.09.00, Room 2.8.5, JDK 17 or later (the Android Studio JBR works), compileSdk and
 targetSdk 37, minSdk 26.
 
