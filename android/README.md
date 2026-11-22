@@ -248,9 +248,9 @@ Bugs these checks found, fixed in their own commits:
 ### Not checked on a device
 
 - A real phone, in use. It's installed on a Galaxy S24 Ultra (Android 16) since 30 October and
-  was opened there once; everything else was checked on the API 36 emulator. Android 12 to 14 were not run, so neither
-  was the permission flow for exact alarms on Android 12 (SCHEDULE_EXACT_ALARM, which the user
-  can refuse).
+  was opened there once; everything else was checked on the API 36 and, on 22 November, the API 34
+  emulator (the Android 14 section below). Android 12 and 13 were not run, so neither was the
+  permission flow for exact alarms on Android 12 (SCHEDULE_EXACT_ALARM, which the user can refuse).
 - A restore from Google's own backup on a real phone: the restores above used the local
   transport.
 - The calendar channel with a real Google account and an assistant: the emulator has neither.
@@ -263,6 +263,47 @@ Bugs these checks found, fixed in their own commits:
   checked on a Samsung over days of real use.
 - On Android 15+ the system softens notifications that arrive in a burst ("Muting recently
   noisy" in the log), so when several tasks nudge at the same moment, only the first may sound.
+
+## What was checked on the Fleet_API34 emulator (Android 14, API 34, 22 November)
+
+A fresh `pixel_6` AVD on `system-images;android-34;google_apis;arm64-v8a`, cold-booted, the app
+installed with `adb` and driven as a user would:
+
+- **First run:** Today's empty state, then the first task. Saving it brought Android's "Allow
+  Ar Daivitsko to send you notifications?"; after Allow the task was listed with "Next nudge at
+  1:00 PM", and `dumpsys alarm` held its nudge and the midnight tick as exact alarms
+  (`exactAllowReason=policy_permission`: USE_EXACT_ALARM, granted at install).
+- **What the phone allows:** Notifications Allowed, Exact alarms Allowed, Full-screen alerts
+  Allowed (a sideloaded app starts with Android 14's grant), Battery Optimized. Battery's Allow
+  brought Android's "Let app always run in background?"; after Allow the row read Unrestricted and
+  `dumpsys deviceidle whitelist` listed the app.
+- **Full-screen alerts off, Android 14's own switch:** with the grant taken away
+  (`appops set --uid … USE_FULL_SCREEN_INTENT deny`), Settings read "Off: a can't-miss alarm
+  shows only as a notification." Its Allow opened Android's "Full screen notifications" page for
+  the app; switched on there, the row read Allowed again on the way back.
+- **The can't-miss alarm:** clock set to 23:05, a Can't-miss task due by 11:59 PM, "Next nudge
+  at 11:30 PM". Screen off, clock to 23:30: the screen woke into the full-screen alarm ("Last 30
+  minutes", Done, In progress, Stop the alarm). With the grant taken away, the same alarm came as
+  a notification only, "Last 30 minutes" on the alarms channel, and the screen stayed off; the
+  Settings row is the one place that says why.
+- **Widget:** the picker showed the Android 12 to 14 preview layout, made-up tasks each with
+  Done. Placed, the widget listed the real task; its Done marked the task done, redrew to
+  "Nothing left for today." and moved the nudge alarm to `dumpsys alarm`'s removal history.
+- **Say a task:** the button handed off to the image's recognizer (Google's; "Didn't catch that"
+  with no microphone); Back returned to the sheet, where "call the bank tomorrow at 10", typed,
+  was understood as "Call the bank", Monday November 23, 10:00 AM, and Add set its nudge for
+  10:00 the next day.
+- **Restore:** a local-transport backup (`bmgr backupnow`), uninstall, reinstall: the restore at
+  install set the RESTORED alarm within 3 seconds, before the app was opened, and the task was
+  there on the first open. A force-stopped app can't be backed up (`bmgr` says "Backup is not
+  allowed"), so open the app before `backupnow`.
+
+One thing changed from it: the picker's preview was drawn in the app's own red, while the placed
+widget takes the phone's colours on Android 12 and later (GlanceTheme). The preview's colours now
+come from `values-v31` and `values-night-v31`, on the same system colours Glance maps its theme to,
+so the preview looks like the widget it adds. A launcher that tints placed widgets from the
+wallpaper under them (the Pixel Launcher does) still draws the placed one a little differently,
+which no preview can follow.
 
 ## Battery optimization (31 October)
 

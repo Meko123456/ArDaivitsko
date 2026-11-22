@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Dark side of values-v31/colors.xml: Glance 1.2's night mapping of its theme to the phone's
+     own colours, so the picker's preview matches the placed widget in dark mode too. -->
+<resources>
+    <color name="widget_background">@android:color/system_accent2_800</color>
+    <color name="widget_on_surface">@android:color/system_neutral1_100</color>
+    <color name="widget_on_surface_variant">@android:color/system_neutral2_200</color>
+    <color name="widget_error">#F2B8B5</color>
+    <color name="widget_primary">@android:color/system_accent1_200</color>
+    <color name="widget_on_primary">@android:color/system_accent1_800</color>
+</resources>

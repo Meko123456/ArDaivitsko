@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The widget picker's preview on Android 12 to 14 (layout/widget_preview.xml) is drawn with
+     these, and the placed widget with GlanceTheme, which on Android 12 and later takes the phone's
+     own colours. These are the same system colours Glance 1.2 maps its theme to, so the preview
+     looks like the widget the user then gets, not like the app's red. Error has no system colour;
+     this is Glance's. -->
+<resources>
+    <color name="widget_background">@android:color/system_accent2_50</color>
+    <color name="widget_on_surface">@android:color/system_neutral1_900</color>
+    <color name="widget_on_surface_variant">@android:color/system_neutral2_700</color>
+    <color name="widget_error">#B3261E</color>
+    <color name="widget_primary">@android:color/system_accent1_600</color>
+    <color name="widget_on_primary">@android:color/system_accent1_0</color>
+</resources>
