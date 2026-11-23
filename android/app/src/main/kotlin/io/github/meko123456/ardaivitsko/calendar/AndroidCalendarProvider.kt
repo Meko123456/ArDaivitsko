@@ -51,14 +51,17 @@ class AndroidCalendarProvider(private val context: Context) : CalendarProvider {
         return query(Events.CONTENT_URI, EVENT_PROJECTION, selection, args, order = "${Events.DTSTART}, ${Events._ID}", ::event)
     }
 
-    override fun event(id: Long): CalendarEvent? = query(
-        ContentUris.withAppendedId(Events.CONTENT_URI, id),
-        EVENT_PROJECTION,
-        selection = "${Events.DELETED} = 0",
-        args = null,
-        order = null,
-        ::event,
-    ).firstOrNull()
+    override fun event(id: Long): CalendarEvent? {
+        val rows = queryOrNull(
+            ContentUris.withAppendedId(Events.CONTENT_URI, id),
+            EVENT_PROJECTION,
+            selection = "${Events.DELETED} = 0",
+            args = null,
+            order = null,
+            ::event,
+        ) ?: throw CalendarUnavailable()
+        return rows.firstOrNull()
+    }
 
     override fun insert(calendarId: Long, draft: EventDraft, zone: ZoneId): Long? = runCatching {
         val values = values(draft, zone).apply { put(Events.CALENDAR_ID, calendarId) }
@@ -116,12 +119,17 @@ class AndroidCalendarProvider(private val context: Context) : CalendarProvider {
         rrule = c.getString(6)?.takeIf { it.isNotBlank() },
     )
 
+    /** The rows, or none when the provider didn't answer: for listings, where nothing hangs on the difference. */
     private fun <T> query(uri: Uri, projection: Array<String>, selection: String?, args: Array<String>?, order: String?, row: (Cursor) -> T): List<T> =
+        queryOrNull(uri, projection, selection, args, order, row) ?: emptyList()
+
+    /** The rows, or null when the provider didn't answer (no cursor, or it threw), which is not an empty result. */
+    private fun <T> queryOrNull(uri: Uri, projection: Array<String>, selection: String?, args: Array<String>?, order: String?, row: (Cursor) -> T): List<T>? =
         runCatching {
             context.contentResolver.query(uri, projection, selection, args, order)?.use { c ->
                 buildList { while (c.moveToNext()) add(row(c)) }
             }
-        }.getOrNull() ?: emptyList()
+        }.getOrNull()
 
     companion object {
         val PERMISSIONS = arrayOf(Manifest.permission.READ_CALENDAR, Manifest.permission.WRITE_CALENDAR)

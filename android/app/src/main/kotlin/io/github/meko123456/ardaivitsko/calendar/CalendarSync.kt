@@ -65,7 +65,14 @@ class CalendarSync(
 
         for (link in links.all()) {
             val task = store.task(link.taskId)
-            val event = provider.event(link.eventId)
+            // A calendar that doesn't answer is asked again next time. Only one that says the event
+            // is gone takes the link with it: without the link, a watched calendar would import the
+            // event again as a second task, and Done and a move would no longer reach it.
+            val event = try {
+                provider.event(link.eventId)
+            } catch (_: CalendarUnavailable) {
+                continue
+            }
             if (task == null || event == null) {
                 links.remove(link.taskId)
                 continue

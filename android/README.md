@@ -339,6 +339,15 @@ fallback runs is grant off *and* battery-optimized (exempt means exact, above), 
 windowed alarm waits out Doze, hours at worst, while `setAndAllowWhileIdle` fires in Doze within
 the hour. The reasoning now sits in `AndroidAlarms`' comment, so it isn't tried twice.
 
+A bug CI found on that day's push, fixed in its own commit: the calendar channel took a
+calendar that didn't answer for a calendar that said the event was gone. The provider's query
+helper turned a missing cursor, or an exception, into an empty result, so `event(id)` came back
+null and the sync dropped the task's link; after that, a watched calendar would import the same
+event again as a second task, and Done and a move would no longer reach it. On the CI emulator
+the calendar provider went silent for a moment right after an insert, which is how it showed. Now
+`event(id)` throws `CalendarUnavailable` when the calendar couldn't be asked, and the sync leaves
+that link for next time; a JVM test covers it, and the instrumented test is the same as before.
+
 ## Battery optimization (31 October)
 
 Settings shows a fourth row under "What the phone allows": **Battery**. While the app is

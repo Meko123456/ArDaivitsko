@@ -178,6 +178,22 @@ class CalendarSyncTest {
     }
 
     @Test
+    fun `a calendar that doesn't answer keeps the link for next time`() = runTest {
+        val h = harness()
+        h.provider.put(calendarId, "Dentist", day("2026-11-11"))
+        h.calendar.syncNow()
+
+        h.provider.answering = false
+        h.calendar.syncNow()
+        h.provider.answering = true
+
+        assertEquals(1, h.links.links.size)
+        // So the event isn't imported a second time once the calendar answers again.
+        h.calendar.syncNow()
+        assertEquals(1, h.store.undone().size)
+    }
+
+    @Test
     fun `a spoken task goes to the calendar as an all-day event, and nothing is written again`() = runTest {
         val h = harness(watch = false, write = true)
         val id = h.add(task("Renew the parking permit", day = "2026-11-12"))

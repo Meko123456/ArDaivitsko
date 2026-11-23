@@ -46,7 +46,10 @@ interface CalendarProvider {
     /** The events of [calendarIds] that start in [from, to), plus the repeating ones still running. */
     fun events(calendarIds: Set<Long>, from: Instant, to: Instant): List<CalendarEvent>
 
-    /** One event, or null when it's gone. */
+    /**
+     * One event, or null when the calendar says it's gone. Throws [CalendarUnavailable] when the
+     * calendar couldn't be asked, which is not the same thing.
+     */
     fun event(id: Long): CalendarEvent?
 
     /** Returns the new event's id, or null when the provider refused. */
@@ -54,3 +57,9 @@ interface CalendarProvider {
 
     fun update(id: Long, draft: EventDraft, zone: ZoneId): Boolean
 }
+
+/**
+ * The calendar provider didn't answer: its process was down, or the query threw. Not an event
+ * being gone; the sync asks again next time instead of dropping the link.
+ */
+class CalendarUnavailable : RuntimeException("The calendar didn't answer")

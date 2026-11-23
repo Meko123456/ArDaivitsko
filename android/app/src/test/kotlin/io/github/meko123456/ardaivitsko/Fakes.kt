@@ -5,6 +5,7 @@ import io.github.meko123456.ardaivitsko.calendar.CalendarInfo
 import io.github.meko123456.ardaivitsko.calendar.CalendarLink
 import io.github.meko123456.ardaivitsko.calendar.CalendarLinks
 import io.github.meko123456.ardaivitsko.calendar.CalendarProvider
+import io.github.meko123456.ardaivitsko.calendar.CalendarUnavailable
 import io.github.meko123456.ardaivitsko.calendar.CalendarSync
 import io.github.meko123456.ardaivitsko.calendar.EventDraft
 import io.github.meko123456.ardaivitsko.calendar.EventMapping
@@ -254,6 +255,8 @@ class FakeCalendarProvider(var access: Boolean = true) : CalendarProvider {
     val calendars = mutableListOf<CalendarInfo>()
     val events = mutableMapOf<Long, CalendarEvent>()
     val updates = mutableListOf<Long>()
+    /** False: the provider is down, and asking for one event throws, as the real one does. */
+    var answering = true
     private var nextId = 100L
 
     override fun hasAccess() = access
@@ -263,7 +266,7 @@ class FakeCalendarProvider(var access: Boolean = true) : CalendarProvider {
     override fun events(calendarIds: Set<Long>, from: Instant, to: Instant) =
         events.values.filter { it.calendarId in calendarIds && (it.rrule != null || (it.start >= from && it.start < to)) }.sortedBy { it.start }
 
-    override fun event(id: Long) = events[id]
+    override fun event(id: Long) = if (answering) events[id] else throw CalendarUnavailable()
 
     override fun insert(calendarId: Long, draft: EventDraft, zone: ZoneId): Long? {
         val id = nextId++
