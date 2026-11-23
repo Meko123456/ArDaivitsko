@@ -248,9 +248,9 @@ Bugs these checks found, fixed in their own commits:
 ### Not checked on a device
 
 - A real phone, in use. It's installed on a Galaxy S24 Ultra (Android 16) since 30 October and
-  was opened there once; everything else was checked on the API 36 and, on 22 November, the API 34
-  emulator (the Android 14 section below). Android 12 and 13 were not run, so neither was the
-  permission flow for exact alarms on Android 12 (SCHEDULE_EXACT_ALARM, which the user can refuse).
+  was opened there once; everything else was checked on the API 36 emulator and, on 22 and 23
+  November, the API 34 and API 31 ones (the Android 14 and Android 12 sections below). Android 12L
+  and 13 were not run.
 - A restore from Google's own backup on a real phone: the restores above used the local
   transport.
 - The calendar channel with a real Google account and an assistant: the emulator has neither.
@@ -304,6 +304,40 @@ come from `values-v31` and `values-night-v31`, on the same system colours Glance
 so the preview looks like the widget it adds. A launcher that tints placed widgets from the
 wallpaper under them (the Pixel Launcher does) still draws the placed one a little differently,
 which no preview can follow.
+
+## What was checked on the Fleet_API31 emulator (Android 12, API 31, 23 November)
+
+The permission flow for exact alarms, which the Android 14 pass couldn't reach: from Android 13
+on, USE_EXACT_ALARM can't be taken away. A fresh `pixel_6` AVD on
+`system-images;android-31;google_apis;arm64-v8a`, the debug build installed with `adb`:
+
+- **First task:** no notification prompt (that one is Android 13's); the task was listed with
+  "Next nudge at 1:00 PM", and `dumpsys alarm` held its nudge and the midnight tick as exact
+  alarms, `exactAllowReason=permission` (SCHEDULE_EXACT_ALARM, on by default). Settings read
+  Exact alarms "Allowed: nudges come on time."
+- **The grant taken away** (`appops set <pkg> SCHEDULE_EXACT_ALARM deny`, what the system's own
+  switch does): Android killed the app ("schedule_exact_alarm revoked" in logcat) and removed
+  every one of its alarms, with no broadcast. Nothing nudges until the app is opened, or a
+  reboot, a clock change or an update; the system's switch says as much ("If this permission is
+  off, existing alarms and time-based events scheduled by this app won't work"). Opened, the app
+  set its alarms again, inexact: `window=+1h0m0s0ms`, Android's heuristic (three quarters of the
+  time until the alarm, an hour at most), and they fire in Doze. The row read "Not allowed: nudges
+  may come late."
+- **Its Allow** opened Android's "Alarms & reminders" page for the app. The switch there turned
+  on, the app got SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED and set every alarm again, exact,
+  before it was opened; back in Settings the row read Allowed.
+- **Battery's Allow does the same on Android 12.** With the grant still off, Android's "Let app
+  always run in background?" answered Allow made the way back into the app (its onStart sets
+  everything again) produce exact alarms, `exactAllowReason=allow-listed`: an app left out of
+  battery optimization is exempt from the exact-alarm permission there, and
+  `canScheduleExactAlarms()` says so. Both rows read Allowed and Unrestricted.
+- **The widget picker** showed the Android 12 to 14 preview layout, in the phone's colours.
+
+A change was tried and dropped: a ten-minute window (`setWindow`) for the fallback, to keep a
+nudge nearer its time than the hour. It turned out unreachable. The only phone state in which the
+fallback runs is grant off *and* battery-optimized (exempt means exact, above), and there a
+windowed alarm waits out Doze, hours at worst, while `setAndAllowWhileIdle` fires in Doze within
+the hour. The reasoning now sits in `AndroidAlarms`' comment, so it isn't tried twice.
 
 ## Battery optimization (31 October)
 
