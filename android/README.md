@@ -18,8 +18,8 @@ the same document with no shared code.
 
 ## Building and testing
 
-Toolchain, as in the rest of the fleet: AGP 9.5.1, Kotlin 2.4.21, KSP 2.3.13, Gradle 9.9.1,
-Compose BOM 2026.09.00, Room 2.8.5, JDK 17 or later (the Android Studio JBR works), compileSdk and
+Toolchain, as in the rest of the fleet: AGP 9.5.2, Kotlin 2.4.21, KSP 2.3.14, Gradle 9.9.2,
+Compose BOM 2026.11.01, Room 2.8.5, JDK 17 or later (the Android Studio JBR works), compileSdk 37.1 and
 targetSdk 37, minSdk 26.
 
 ```sh
